@@ -1,3 +1,4 @@
-dl_*.log
+scripts/
+data/
 *.part
 __pycache__/
