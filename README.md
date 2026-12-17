@@ -10,7 +10,7 @@ Daily meteorology, waves and observed river discharge at the mouths of the Ter a
 | `data/raw_era5/` | The hourly ERA5 downloads the daily files are built from | 1985 to 2026-11 |
 | `data/openmeteo_era5/` | Daily ERA5 from Open-Meteo used by the NEREIDA hydrological models (adds humidity, ET0, soil temperature and moisture) | 1985-01-01 to 2026-10-31 |
 | `data/discharge/` | Observed daily discharge from ACA gauges | see below |
-| `data/gr4j_era5/` | Daily discharge simulated by the NEREIDA GR4J model forced with ERA5 (use instead of ERA5 surface runoff) | 1990-01-01 to 2025-10-31 |
+| `data/gr4j_era5/` | Daily discharge simulated by the NEREIDA GR4J model forced with ERA5 (use instead of ERA5 surface runoff); for the Ter, plus the dam release | 1990-01-01 to 2026-10-31 |
 | `scripts/` | Code to download and rebuild everything | |
 
 ## ERA5 pixels
@@ -52,10 +52,15 @@ Daily mean discharge in m³ s⁻¹, from the ACA "Consulta de dades del medi". V
 
 Daily discharge in m³ s⁻¹ from the NEREIDA GR4J model (with soil moisture and CemaNeige snow), forced with the Open-Meteo ERA5 series in `data/openmeteo_era5/`, after a five-year warm-up. It gives a continuous series without the gaps of the gauges, and it is the river input to use for the coast instead of ERA5 surface runoff.
 
-| File | Catchment | Area | Notes |
+| File | What | Area | Notes |
 |---|---|---|---|
-| `q_sim_tordera_coast_gr4j_era5.csv` | Whole Tordera to the mouth | 895.1 km² | Parameters calibrated at Fogars (EA089) |
-| `q_sim_ter_lower_basin_gr4j_era5.csv` | Lower Ter, below the El Pasteral dam | 1713.5 km² | Natural runoff of the lower basin only. It does not include water released by Sau, Susqueda and El Pasteral, so it is not the total flow at the mouth |
+| `q_sim_tordera_coast_gr4j_era5.csv` | Whole Tordera to the mouth | 895.1 km² | Parameters calibrated at Fogars (EA089). The Tordera has no large dams |
+| `q_ter_mouth_release_plus_gr4j_era5.csv` | **Ter at the mouth**: use `Q_total_mouth_m3s` | 2,955 km² in total | Release below El Pasteral plus simulated runoff of the lower basin, from August 1994 |
+| `q_sim_ter_lower_basin_gr4j_era5.csv` | Lower Ter only, below El Pasteral | 1713.5 km² | Natural runoff of the lower basin, without the dam release |
+
+**How the Ter total is built.** The Ter is regulated by the Sau, Susqueda and El Pasteral reservoirs, so the model alone would miss most of the flow. `Q_total_mouth_m3s` = `Q_release_pasteral_m3s` + `Q_sim_lower_basin_m3s`. The release is the ACA gauge EA060 (la Cellera de Ter, Pasteral I) where it has data. On its missing days and after it ends in September 2025, it is Susqueda outflow minus the water diverted to the Ter-Llobregat system at El Pasteral. That diversion is the median monthly difference between Susqueda outflow and EA060 in 2016-2025, between 3.3 and 4.7 m³ s⁻¹. `release_source` says which was used each day. Before August 1994 there are no release data, so the total is empty.
+
+Compared with the Torroella gauge (EA080, 2001-2025), the Ter total has a daily KGE of 0.66 and a bias of -6.5%. Smaller diversions downstream of El Pasteral (for example the Colomers irrigation canals) are not subtracted.
 
 ## Rebuilding
 
@@ -64,6 +69,8 @@ Needs a Copernicus CDS account with `~/.cdsapirc`, and Python with `cdsapi`, `pa
 ```bash
 python scripts/01_download_era5_points.py 2026-11-30   # atmosphere and waves, point time series
 python scripts/03_make_daily.py                         # builds data/era5/*.csv
+Rscript scripts/04_run_gr4j.R /path/to/NEREIDA/main     # GR4J discharge (needs the NEREIDA main repository)
+python scripts/05_ter_total_at_mouth.py /path/to/NEREIDA/main   # Ter total at the mouth
 ```
 
 ## Citation
