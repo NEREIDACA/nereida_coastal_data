@@ -27,5 +27,3 @@ Daily data, 1985-01-01 to 2026-11-29, in `nereida_coastal_daily.csv`. Columns st
 | `q_sim_m3s` | Discharge at the mouth simulated with the NEREIDA GR4J model forced by ERA5. For the Ter it includes the release from the Sau-Susqueda-El Pasteral reservoirs and starts in August 1994 | m³ s⁻¹ |
 
 Days are UTC. Sources: ERA5 (Copernicus Climate Change Service, doi:10.24381/cds.adbb2d47) and Agència Catalana de l'Aigua.
-
-Contact: Daniel Mercado-Bettín, CEAB-CSIC.
